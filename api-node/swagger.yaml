@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: Cahier de recettes collaboratif
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/recettes:
+    get:
+      summary: Liste des recettes
+      parameters:
+        - in: query
+          name: ingredient
+          schema: { type: string }
+        - in: query
+          name: auteur
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [date, popularite], default: date }
+        - in: query
+          name: order
+          schema: { type: string, enum: [asc, desc], default: desc }
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Créer une recette
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecetteInput" }
+      responses:
+        "201": { description: Créée }
+  /api/recettes/{id}:
+    get:
+      summary: Récupérer une recette par ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404": { description: Non trouvée }
+    put:
+      summary: Mettre à jour une recette
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecetteInput" }
+      responses:
+        "200": { description: OK }
+    delete:
+      summary: Supprimer une recette
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Supprimée }
+  /api/recettes/{id}/commentaires:
+    get:
+      summary: Lister les commentaires
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Ajouter un commentaire
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommentaireInput" }
+      responses:
+        "201": { description: Créé }
+components:
+  schemas:
+    RecetteInput:
+      type: object
+      required: [titre, ingredients, etapes]
+      properties:
+        titre: { type: string }
+        description: { type: string }
+        ingredients:
+          type: array
+          items: { type: string }
+        etapes:
+          type: array
+          items: { type: string }
+        tempsPreparation: { type: integer }
+        tempsCuisson: { type: integer }
+        nombrePersonnes: { type: integer }
+        difficulte: { type: string }
+        auteur: { type: string }
+    CommentaireInput:
+      type: object
+      required: [contenu]
+      properties:
+        contenu: { type: string }
+        note:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        auteur: { type: string, nullable: true }

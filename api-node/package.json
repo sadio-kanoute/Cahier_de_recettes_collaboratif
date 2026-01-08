@@ -1,0 +1,26 @@
+{
+  "name": "api-node",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "clear:recettes": "node -e \"(async()=>{require('dotenv').config();const db=require('./config/db');const Recette=require('./models/Recette');await db();await Recette.deleteMany({});const mongoose=require('mongoose');await mongoose.connection.close();console.log('Recettes supprimées');})();\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mongoose": "^9.1.1",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
