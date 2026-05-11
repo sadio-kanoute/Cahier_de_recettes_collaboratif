@@ -57,7 +57,10 @@ exports.createRecette = async (req, res) => {
     if (!etapes || !Array.isArray(etapes) || etapes.length === 0) {
       return res.status(400).json({ error: 'Le champ "etapes" doit contenir au moins une étape' });
     }
-    const newRecette = new Recette(req.body);
+    const newRecette = new Recette({
+      ...req.body,
+      auteur: req.user?.id || req.body.auteur,
+    });
     await newRecette.save();
     res.status(201).json(newRecette);
   } catch (error) {
@@ -100,7 +103,11 @@ exports.addCommentaire = async (req, res) => {
     const recette = await Recette.findById(req.params.id);
     if (!recette) return res.status(404).json({ error: 'Recette non trouvée' });
 
-    recette.commentaires.push({ contenu: contenu.trim(), note, auteur });
+    recette.commentaires.push({
+      contenu: contenu.trim(),
+      note,
+      auteur: req.user?.id || auteur,
+    });
     await recette.save();
     res.status(201).json({ message: 'Commentaire ajouté', commentaires: recette.commentaires });
   } catch (error) {

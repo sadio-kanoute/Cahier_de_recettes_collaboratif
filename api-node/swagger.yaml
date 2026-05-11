@@ -4,7 +4,79 @@ info:
   version: 1.0.0
 servers:
   - url: http://localhost:5000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RecetteInput:
+      type: object
+      required: [titre, ingredients, etapes]
+      properties:
+        titre: { type: string }
+        description: { type: string }
+        ingredients:
+          type: array
+          items: { type: string }
+        etapes:
+          type: array
+          items: { type: string }
+        tempsPreparation: { type: integer }
+        tempsCuisson: { type: integer }
+        nombrePersonnes: { type: integer }
+        difficulte: { type: string }
+        auteur: { type: string }
+    UtilisateurInput:
+      type: object
+      required: [nom, email, motDePasse]
+      properties:
+        nom: { type: string }
+        email: { type: string }
+        motDePasse: { type: string }
+        bio: { type: string }
+        photo: { type: string }
+    LoginInput:
+      type: object
+      required: [email, motDePasse]
+      properties:
+        email: { type: string }
+        motDePasse: { type: string }
+    CommentaireInput:
+      type: object
+      required: [contenu]
+      properties:
+        contenu: { type: string }
+        note:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        auteur: { type: string, nullable: true }
 paths:
+  /api/auth/register:
+    post:
+      summary: Créer un compte
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UtilisateurInput"
+      responses:
+        "201": { description: Compte créé }
+  /api/auth/login:
+    post:
+      summary: Se connecter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200": { description: Connexion réussie }
   /api/recettes:
     get:
       summary: Liste des recettes
@@ -25,6 +97,8 @@ paths:
         "200": { description: OK }
     post:
       summary: Créer une recette
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -45,6 +119,8 @@ paths:
         "404": { description: Non trouvée }
     put:
       summary: Mettre à jour une recette
+      security:
+        - bearerAuth: []
       parameters:
         - in: path
           name: id
@@ -59,6 +135,8 @@ paths:
         "200": { description: OK }
     delete:
       summary: Supprimer une recette
+      security:
+        - bearerAuth: []
       parameters:
         - in: path
           name: id
@@ -78,6 +156,8 @@ paths:
         "200": { description: OK }
     post:
       summary: Ajouter un commentaire
+      security:
+        - bearerAuth: []
       parameters:
         - in: path
           name: id
@@ -90,33 +170,53 @@ paths:
             schema: { $ref: "#/components/schemas/CommentaireInput" }
       responses:
         "201": { description: Créé }
-components:
-  schemas:
-    RecetteInput:
-      type: object
-      required: [titre, ingredients, etapes]
-      properties:
-        titre: { type: string }
-        description: { type: string }
-        ingredients:
-          type: array
-          items: { type: string }
-        etapes:
-          type: array
-          items: { type: string }
-        tempsPreparation: { type: integer }
-        tempsCuisson: { type: integer }
-        nombrePersonnes: { type: integer }
-        difficulte: { type: string }
-        auteur: { type: string }
-    CommentaireInput:
-      type: object
-      required: [contenu]
-      properties:
-        contenu: { type: string }
-        note:
-          type: integer
-          minimum: 1
-          maximum: 5
-          nullable: true
-        auteur: { type: string, nullable: true }
+  /api/utilisateurs:
+    get:
+      summary: Liste des utilisateurs
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Créer un utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UtilisateurInput"
+      responses:
+        "201": { description: Créé }
+  /api/utilisateurs/{id}:
+    get:
+      summary: Récupérer un utilisateur par ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404": { description: Non trouvé }
+    put:
+      summary: Modifier un utilisateur
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UtilisateurInput"
+      responses:
+        "200": { description: OK }
+    delete:
+      summary: Supprimer un utilisateur
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Supprimé }

@@ -27,6 +27,7 @@ app.get('/', (req, res) => {
 // Routes API
 app.use('/api/recettes', require('./routes/recettes'));
 app.use('/api/utilisateurs', require('./routes/utilisateurs'));
+app.use('/api/auth', require('./routes/auth'));
 
 // Documentation API
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));

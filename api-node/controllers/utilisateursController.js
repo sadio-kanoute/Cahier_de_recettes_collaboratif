@@ -1,4 +1,5 @@
 const Utilisateur = require('../models/Utilisateur');
+const bcrypt = require('bcryptjs');
 
 // Récupérer tous les utilisateurs
 exports.getUtilisateurs = async (req, res) => {
@@ -24,7 +25,25 @@ exports.getUtilisateurById = async (req, res) => {
 // Créer un utilisateur
 exports.createUtilisateur = async (req, res) => {
   try {
-    const newUtilisateur = new Utilisateur(req.body);
+    const { nom, email, motDePasse, bio, photo } = req.body;
+
+    if (!nom || !email || !motDePasse) {
+      return res.status(400).json({ error: 'nom, email et motDePasse sont obligatoires' });
+    }
+
+    const existingUser = await Utilisateur.findOne({ email: email.toLowerCase().trim() });
+    if (existingUser) {
+      return res.status(400).json({ error: 'Cet email est déjà utilisé' });
+    }
+
+    const newUtilisateur = new Utilisateur({
+      nom,
+      email,
+      motDePasse: await bcrypt.hash(motDePasse, 10),
+      bio,
+      photo,
+    });
+
     await newUtilisateur.save();
     res.status(201).json({ message: 'Utilisateur créé avec succès', utilisateur: newUtilisateur });
   } catch (error) {
@@ -35,7 +54,17 @@ exports.createUtilisateur = async (req, res) => {
 // Modifier un utilisateur
 exports.updateUtilisateur = async (req, res) => {
   try {
-    const utilisateur = await Utilisateur.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updateData = { ...req.body };
+
+    if (updateData.email) {
+      updateData.email = updateData.email.toLowerCase().trim();
+    }
+
+    if (updateData.motDePasse) {
+      updateData.motDePasse = await bcrypt.hash(updateData.motDePasse, 10);
+    }
+
+    const utilisateur = await Utilisateur.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true }).select('-motDePasse');
     if (!utilisateur) return res.status(404).json({ error: 'Utilisateur non trouvé' });
     res.json(utilisateur);
   } catch (error) {
